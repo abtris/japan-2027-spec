@@ -47,3 +47,14 @@ The existing entry and direct-upload endpoints accept `Authorization: Bearer $AD
 The persistent `staging` branch deploys to Vercel Preview and receives a stable branch URL. Merge or push verified changes to `master` for production.
 
 Vercel Web Analytics and Speed Insights are included in both localized layouts. Enable both products for the Vercel project, then deploy to begin collecting page views and Core Web Vitals.
+
+### Rychlý fotokoncept na telefonu
+
+V administraci otevřete **Rychlý fotokoncept**, přidejte místo, pár vět a
+jednu fotku (JPEG, PNG nebo WebP) a uložte. Funguje i bez připojení, pokud
+už je administrace v prohlížeči otevřená. Koncept je uložen jen v tomto
+prohlížeči, nesynchronizuje se a smazáním dat webu o něj přijdete.
+
+Až budete připraveni, zvolte **Doplnit v editoru** a doplňte angličtinu a
+alternativní texty k fotce. Na web se obsah dostane až běžným
+publikováním. Po publikování můžete místní koncept ručně smazat.

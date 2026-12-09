@@ -448,3 +448,21 @@ button:disabled { cursor: wait; opacity: .65; }
   .editor-savebar button { width: 100%; }
   .editor-danger-zone { flex-direction: column; align-items: start; gap: .5rem; }
 }
+
+.hero__links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.hero__links > a { min-height: 2.75rem; }
+.hero__latest { color: var(--accent); }
+.day-card__journal { color: var(--accent); font-size: .73rem; }
+.day-card__posts { margin: 0; padding: 0 1rem 1rem 3.85rem; display: grid; gap: .35rem; list-style: none; }
+.day-card__posts a { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-size: .85rem; }
+.day-card__posts img { width: 3.5rem; height: 2.625rem; flex: none; object-fit: cover; border-radius: .2rem; }
+
+.quick-draft { margin-top: 1.5rem; border: 1px solid var(--line); padding: 1rem; border-radius: .45rem; }
+.quick-draft summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+.quick-draft summary small, .quick-draft > p { color: var(--muted); font-size: .85rem; }
+.quick-draft fieldset { display: grid; gap: .75rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+.quick-draft__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.quick-draft__actions button { min-height: 2.75rem; margin: 0; }
+@media (max-width: 38rem) {
+  .admin-shell .quick-draft input, .admin-shell .quick-draft textarea { font-size: 1rem; }
+}

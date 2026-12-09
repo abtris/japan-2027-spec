@@ -8,6 +8,8 @@ import type { JournalEntry, JournalPhoto, PhotoExif } from "../lib/entries";
 import { entrySlug } from "../lib/slug";
 import { itinerary } from "../lib/content";
 import { availableEntrySlug, entryDays } from "../lib/entry-days";
+import type { QuickDraft } from "../lib/quick-draft";
+import { QuickDraftForm } from "./quick-draft-form";
 
 const tripDays = entryDays(itinerary);
 const firstTripDay = tripDays[1];
@@ -82,6 +84,8 @@ async function resizePhoto(file: File) {
 export function PublishForm({ entries }: { entries: JournalEntry[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<JournalEntry>();
+  const [draft, setDraft] = useState<QuickDraft>();
+  const [editorRevision, setEditorRevision] = useState(0);
   const [photos, setPhotos] = useState<PhotoDraft[]>([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>();
@@ -117,6 +121,8 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
     if (!canLeave()) return;
     formRef.current?.reset();
     setEditing(undefined);
+    setDraft(undefined);
+    setEditorRevision((revision) => revision + 1);
     setPhotos([]);
     setSelectedPhoto(undefined);
     setResult(undefined);
@@ -131,6 +137,7 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
   function startEdit(entry: JournalEntry) {
     if (editing?.slug === entry.slug || !canLeave()) return;
     setEditing(entry);
+    setDraft(undefined);
     setQuickDay("");
     setDate(entry.date);
     setSlug(entry.slug);
@@ -139,6 +146,24 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
     setResult(undefined);
     setDirty(false);
     focusEditor();
+  }
+
+  function continueDraft(draft: QuickDraft) {
+    if (!canLeave()) return;
+    setEditing(undefined);
+    setDraft(draft);
+    setEditorRevision((revision) => revision + 1);
+    setDate(draft.date);
+    const day = tripDays.find((item) => item.date === draft.date);
+    setQuickDay(day?.date ?? "");
+    setSlug(availableEntrySlug(day?.slug ?? entrySlug(draft.place), entries));
+    slugEdited.current = false;
+    setPhotos([{ id: draft.id, file: draft.photo, altCs: "", altEn: "" }]);
+    setSelectedPhoto(draft.id);
+    setLanguage("Cs");
+    setResult(undefined);
+    setDirty(true);
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="titleCs"]')?.focus());
   }
 
   function formChanged(event: FormEvent<HTMLFormElement>) {
@@ -260,6 +285,7 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
       const json = await response.json() as { error?: string; entry?: JournalEntry; urls?: { cs: string; en: string } };
       if (!response.ok || !json.urls || !json.entry) throw new Error(json.error || "Uložení se nezdařilo.");
       setEditing(json.entry);
+      setDraft(undefined);
       setDirty(false);
       setResult({ message: editing ? "Zápisek byl upraven." : "Zápisek byl publikován.", urls: json.urls });
       router.refresh();
@@ -301,6 +327,8 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
   }
 
   return (
+    <>
+    <QuickDraftForm disabled={busy} onContinue={continueDraft} />
     <div className="admin-workspace">
       <aside className="admin-library" aria-labelledby="entries-title">
         <div className="admin-library__heading"><h2 id="entries-title">Zápisky <span>{entries.length}</span></h2><button type="button" onClick={startNew} disabled={busy}>+ Nový</button></div>
@@ -316,7 +344,7 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
         {!visibleEntries.length && <div className="admin-empty"><span aria-hidden="true">✳</span><strong>{entries.length ? "Nic jsme nenašli" : "První zápisek čeká na vás"}</strong><p>{entries.length ? "Zkuste jiný název nebo místo." : "Napište pár řádků, přidejte fotografie a podělte se o cestu."}</p></div>}
       </aside>
 
-      <form ref={formRef} className="publish-form" id="entry-editor" key={editing?.slug || "new"} onSubmit={submit} onChange={formChanged} onInvalidCapture={showInvalid} aria-busy={busy}>
+      <form ref={formRef} className="publish-form" id="entry-editor" key={editing?.slug || `new-${editorRevision}`} onSubmit={submit} onChange={formChanged} onInvalidCapture={showInvalid} aria-busy={busy}>
         <div className="editor-heading">
           <div><p className="eyebrow">{editing ? "Publikovaný zápisek" : "Nový příběh z cesty"}</p><h2>{editing ? editing.titleCs : "Co jste dnes zažili?"}</h2></div>
           {editing && <a className="text-link" href={`/entries/${editing.slug}/`} target="_blank" rel="noreferrer">Otevřít na webu ↗</a>}
@@ -342,10 +370,10 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
             <span>Publikujeme obě jazykové verze.</span>
           </div>
           {(["Cs", "En"] as const).map((suffix) => <div className="editor-writing" data-language={suffix} hidden={language !== suffix} key={suffix}>
-            <label>{suffix === "Cs" ? "Název zápisku" : "Entry title"}<input className="editor-title-input" name={`title${suffix}`} required defaultValue={editing?.[`title${suffix}`]} maxLength={160} placeholder={suffix === "Cs" ? "Třeba: Ráno mezi chrámy v Kjótu" : "For example: A morning among Kyoto’s temples"} /></label>
-            <label>{suffix === "Cs" ? "Místo" : "Location"}<input name={`place${suffix}`} required defaultValue={editing?.[`place${suffix}`]} maxLength={120} placeholder={suffix === "Cs" ? "Kjóto, Japonsko" : "Kyoto, Japan"} /></label>
-            <label>{suffix === "Cs" ? "Krátké úvodní shrnutí" : "Short introduction"}<textarea name={`summary${suffix}`} required defaultValue={editing?.[`summary${suffix}`]} maxLength={320} rows={2} placeholder={suffix === "Cs" ? "Pár vět, které se zobrazí v přehledu deníku…" : "A few words for the journal overview…"} /><small>{suffix === "Cs" ? "Nejvýše 320 znaků." : "Up to 320 characters."}</small></label>
-            <label>{suffix === "Cs" ? "Váš příběh" : "Your story"}<textarea className="editor-body-input" name={`body${suffix}`} required defaultValue={editing?.[`body${suffix}`]} maxLength={20000} rows={9} placeholder={suffix === "Cs" ? "Co vám utkvělo v paměti?" : "What will you remember about today?"} /><small>{suffix === "Cs" ? "Odstavce oddělte prázdným řádkem." : "Separate paragraphs with a blank line."}</small></label>
+            <label>{suffix === "Cs" ? "Název zápisku" : "Entry title"}<input className="editor-title-input" name={`title${suffix}`} required defaultValue={editing?.[`title${suffix}`] ?? (suffix === "Cs" ? draft?.place : undefined)} maxLength={160} placeholder={suffix === "Cs" ? "Třeba: Ráno mezi chrámy v Kjótu" : "For example: A morning among Kyoto’s temples"} /></label>
+            <label>{suffix === "Cs" ? "Místo" : "Location"}<input name={`place${suffix}`} required defaultValue={editing?.[`place${suffix}`] ?? (suffix === "Cs" ? draft?.place : undefined)} maxLength={120} placeholder={suffix === "Cs" ? "Kjóto, Japonsko" : "Kyoto, Japan"} /></label>
+            <label>{suffix === "Cs" ? "Krátké úvodní shrnutí" : "Short introduction"}<textarea name={`summary${suffix}`} required defaultValue={editing?.[`summary${suffix}`] ?? (suffix === "Cs" ? draft?.note : undefined)} maxLength={320} rows={2} placeholder={suffix === "Cs" ? "Pár vět, které se zobrazí v přehledu deníku…" : "A few words for the journal overview…"} /><small>{suffix === "Cs" ? "Nejvýše 320 znaků." : "Up to 320 characters."}</small></label>
+            <label>{suffix === "Cs" ? "Váš příběh" : "Your story"}<textarea className="editor-body-input" name={`body${suffix}`} required defaultValue={editing?.[`body${suffix}`] ?? (suffix === "Cs" ? draft?.note : undefined)} maxLength={20000} rows={9} placeholder={suffix === "Cs" ? "Co vám utkvělo v paměti?" : "What will you remember about today?"} /><small>{suffix === "Cs" ? "Odstavce oddělte prázdným řádkem." : "Separate paragraphs with a blank line."}</small></label>
           </div>)}
 
           <section className="photo-editor" aria-labelledby="photos-title">
@@ -389,5 +417,6 @@ export function PublishForm({ entries }: { entries: JournalEntry[] }) {
         {editing && <div className="editor-danger-zone"><button type="button" className="button-danger" disabled={busy} onClick={() => removeEntry(editing)}>Odstranit zápisek</button><span>Odstraní zápisek i jeho fotografie z webu.</span></div>}
       </form>
     </div>
+    </>
   );
 }
