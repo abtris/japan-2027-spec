@@ -10,8 +10,8 @@ export function homeMetadata(locale: Locale): Metadata {
   const path = english ? "/en/" : "/";
   const title = english ? "Japan 2027 — travel journal" : "Japonsko 2027 — cestovní deník";
   const description = english
-    ? "Follow our April 2027 journey through Japan — the route, daily itinerary, stories, and photographs shared with friends and family."
-    : "Sledujte naši cestu Japonskem v dubnu 2027 — trasu, denní program, zážitky a fotografie pro přátele a rodinu.";
+    ? "Follow our journey through Japan from 31 March to 14 April 2027 — the route, daily itinerary, stories, and photographs shared with friends and family."
+    : "Sledujte naši cestu Japonskem od 31. března do 14. dubna 2027 — trasu, denní program, zážitky a fotografie pro přátele a rodinu.";
   return {
     metadataBase: siteUrl,
     title,
