@@ -1,4 +1,4 @@
-import { copy, itinerary, type Locale } from "../lib/content";
+import { copy, itinerary, mapStops, type Locale } from "../lib/content";
 import { latestPublished, postsByChapter } from "../lib/journal-navigation";
 import type { JournalEntry } from "../lib/entries";
 import { SiteFooter, SiteHeader } from "./site-shell";
@@ -16,26 +16,33 @@ export function HomePage({ locale, entries }: { locale: Locale; entries: Journal
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__content">
-            <p className="eyebrow">{text.heroEyebrow}</p>
+            <p className="eyebrow">{text.routeEyebrow}</p>
             <h1 id="hero-title">{text.heroTitle}</h1>
             <p className="hero__intro">{text.heroIntro}</p>
-            <p className="hero__date">{text.routeEyebrow}<span aria-hidden="true"> · </span>{english ? "A photographic journey" : "Fotografická cesta"}</p>
             <div className="hero__links">
+              <a className="hero__link" href="#route">
+                <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M22 12v19m-8-8 8 8 8-8" />
+                </svg>
+                {text.heroLink}
+              </a>
               {latest && <a className="text-link hero__latest" href={`${entryPrefix}/${latest.slug}/`}>{english ? "Latest entry" : "Nejnovější zápisek"} <span aria-hidden="true">↗</span></a>}
-              <a className="text-link" href="#route">{text.heroLink} <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-          <div className="hero__art" aria-hidden="true">
-            <img className="hero__map" src="/assets/japan-outline.svg" alt="" width="500" height="620" />
-            <svg className="hero__gate" viewBox="40 400 870 500" fill="none">
-              <path d="M100 485h755l38 39H62z" fill="#753e33" />
-              <path d="M75 414c156 27 578 27 738 0l26 55c-190 34-590 34-790 0z" fill="#a84f40" />
-              <path d="M148 500h73l-21 352h-91zM667 500h73l39 352h-92z" fill="#a84f40" />
-              <path d="M188 580h515v38H188z" fill="#b66753" />
-              <path d="M95 852h131l-8 31H85zM669 852h132l11 31H677z" fill="#753e33" />
-              <path d="M412 482h76v94h-76z" fill="#753e33" />
-            </svg>
-            <span className="hero__art-caption">日本 <span>35° N / 139° E</span></span>
+          <div className="highlights">
+            {mapStops.filter(stop => ["day-4", "day-6-8", "day-13"].includes(stop.id)).map(stop => (
+              <a key={stop.id} href={`#${stop.id}`}>
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.7" />
+                </svg>
+                <span>{english ? (stop.number.includes("–") ? "Days" : "Day") : "Den"} {stop.number}</span>
+                <strong>{stop[locale]}</strong>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4">
+                  <path d="M3 17 16 4M5 4h11v11" />
+                </svg>
+              </a>
+            ))}
           </div>
         </section>
 

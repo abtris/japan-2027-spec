@@ -13,6 +13,7 @@ export function SiteHeader({ locale, solid = false, entrySlug }: { locale: Local
       <header className={`site-header${solid ? " site-header--solid" : ""}`}>
         <a className="brand" href={home} aria-label={text.homeLabel}><span aria-hidden="true" />{text.brand}</a>
         <nav aria-label={text.navLabel}>
+          <a className="about-link" href={`${home}#about`}>{english ? "About" : "O cestě"}</a>
           <a href={`${home}#route`}>{text.route}</a>
           <a href={`${home}#journal`} aria-current={entrySlug ? "page" : undefined}>{text.journal}</a>
           <span className="language-switch">
