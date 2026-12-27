@@ -83,10 +83,10 @@ export function HomePage({ locale, entries }: { locale: Locale; entries: Journal
           </div>
           <div className="route-layout">
             <figure className="journey-map">
-              <a href="/assets/japan-expedition-route.png" target="_blank" rel="noreferrer" aria-label={english ? "Open full-size journey map (new tab)" : "Otevřít mapu v plné velikosti (nová karta)"}>
-                <img src="/assets/japan-expedition-route.png" alt={text.mapAlt} width="1024" height="1536" loading="lazy" decoding="async" />
+              <a href="/assets/japan-route-night.webp" target="_blank" rel="noreferrer" aria-label={english ? "Open full-size journey map (new tab)" : "Otevřít mapu v plné velikosti (nová karta)"}>
+                <img src="/assets/japan-route-night.webp" alt={text.mapAlt} width="1024" height="1536" loading="lazy" decoding="async" />
               </a>
-              <figcaption>{english ? "Our route, from the first landing to the last photograph." : "Naše trasa od prvního přistání po poslední fotografii."}<a className="text-link" href="/assets/japan-expedition-route.png" target="_blank" rel="noreferrer">{english ? "Enlarge map (new tab)" : "Zvětšit mapu (nová karta)"} <span aria-hidden="true">↗</span></a></figcaption>
+              <figcaption>{english ? "Our route, from the first landing to the last photograph." : "Naše trasa od prvního přistání po poslední fotografii."}<a className="text-link" href="/assets/japan-route-night.webp" target="_blank" rel="noreferrer">{english ? "Enlarge map (new tab)" : "Zvětšit mapu (nová karta)"} <span aria-hidden="true">↗</span></a></figcaption>
             </figure>
             <div className="itinerary" id="itinerary">
               <div className="itinerary-heading"><h3>{text.itinerary}</h3><span>{english ? "15 days · 13 chapters" : "15 dní · 13 kapitol"}</span></div>
